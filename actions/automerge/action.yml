@@ -1,0 +1,21 @@
+name: Automerge
+description: Merged einfache Doku-PRs nach festen Regeln (Homeserver ADR-039)
+inputs:
+  mode:
+    description: "merge: gelabelte PRs bewerten und mergen, check: Inhalt des PRs prüfen"
+    required: true
+  token:
+    description: GITHUB_TOKEN des aufrufenden Repos
+    required: true
+  pr-number:
+    description: Nummer des PRs, nur für mode check
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        PR_NUMBER: ${{ inputs.pr-number }}
+        MODE: ${{ inputs.mode }}
+      run: python3 "$GITHUB_ACTION_PATH/automerge.py" "$MODE"

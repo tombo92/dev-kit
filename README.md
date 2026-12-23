@@ -31,6 +31,10 @@ jobs:
 
 Geprüfte Ausnahmen stehen an der betroffenen Zeile mit Begründung: `# noqa: S310 - feste URL` oder `# zizmor: ignore[regel] Grund`. Lücken ohne verfügbare Korrektur kommen mit Kennung in `ignore-vulns`, dazu ein Eintrag in `docs/security/risks.md` des Projekts.
 
+## Automerge
+
+`uses: tombo92/dev-kit/actions/automerge@<SHA>` ersetzt die Skriptkopie in den Projekten. Auslöser, Rechte und Label-Bedingung bleiben im Workflow des Projekts. Die Regeln stehen in Homeserver ADR-039 und im Kopf von `automerge.py`.
+
 ## Versionen anheben
 
 Dependabot hebt Actions und die Aufrufe in den Projekten an. Die Versionen von Betterleaks, zizmor, Ruff und pip-audit stehen oben in `security.yml`.
