@@ -43,9 +43,11 @@ jobs:
         run: pip install --quiet zizmor==1.33.1 ruff==0.17.7 pip-audit==2.10.1
       - name: Secrets (Betterleaks)
         run: |
+          # Geprüfte Fehlalarme: ein Fingerabdruck je Wert, siehe README.
+          ignore=(); [ -f .github/betterleaks-ignore ] && ignore=(--ignore-file /repo/.github/betterleaks-ignore)
           docker run --rm --network none -e GIT_CONFIG_COUNT=1 \
             -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-            -v "$PWD:/repo:ro" "$BETTERLEAKS" git /repo --redact --no-banner --confidence=high
+            -v "$PWD:/repo:ro" "$BETTERLEAKS" git /repo --redact --no-banner --confidence=high "${ignore[@]}"
       - name: Workflows (zizmor)
         if: always()
         run: zizmor --offline --min-severity=high .github
