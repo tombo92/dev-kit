@@ -19,3 +19,31 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pytest==9.1.1 && pytest -q
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: godot
+        uses: ./actions/setup-godot
+        with:
+          version: "4.8"
+          sha512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+      - name: Heiles Projekt besteht
+        uses: ./actions/godot-resources
+        with:
+          godot: ${{ steps.godot.outputs.godot }}
+          project: tests/godot/ok
+      - name: Kaputtes Projekt fällt durch
+        id: broken
+        continue-on-error: true
+        uses: ./actions/godot-resources
+        with:
+          godot: ${{ steps.godot.outputs.godot }}
+          project: tests/godot/broken
+      - name: Ergebnis prüfen
+        env:
+          OUTCOME: ${{ steps.broken.outcome }}
+        run: test "$OUTCOME" = failure

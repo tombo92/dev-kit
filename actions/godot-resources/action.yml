@@ -1,0 +1,17 @@
+name: Godot-Ressourcen prüfen
+description: Lädt jede Szene, Ressource und jedes Skript und prüft alle res://-Pfade
+inputs:
+  godot:
+    description: Pfad zu Godot, z. B. aus setup-godot
+    required: true
+  project:
+    description: Ordner mit project.godot
+    default: godot
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GODOT: ${{ inputs.godot }}
+        PROJECT: ${{ inputs.project }}
+      run: '"$GODOT" --headless --path "$PROJECT" -s "$GITHUB_ACTION_PATH/check_resources.gd"'
