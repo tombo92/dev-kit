@@ -29,7 +29,7 @@ jobs:
 | Python-Code | Ruff, Regelgruppe `S` | jedem Fund |
 | Python-Pakete | pip-audit | bekannter Lücke |
 
-Geprüfte Ausnahmen stehen an der betroffenen Zeile mit Begründung: `# noqa: S310 - feste URL` oder `# zizmor: ignore[regel] Grund`. Lücken ohne verfügbare Korrektur kommen mit Kennung in `ignore-vulns`, dazu ein Eintrag in `docs/security/risks.md` des Projekts.
+Geprüfte Ausnahmen stehen an der betroffenen Zeile mit Begründung: `# noqa: S310 - feste URL` oder `# zizmor: ignore[regel] Grund`. Lücken ohne verfügbare Korrektur kommen mit Kennung in `ignore-vulns`, dazu ein Eintrag in `docs/security/risks.md` des Projekts. Fehlalarme von Betterleaks, die an keiner Zeile stehen können (Binärdateien, alte Commits), kommen als Fingerabdruck in `.github/betterleaks-ignore`. Den Wert vorher selbst ansehen.
 
 ## Automerge
 
