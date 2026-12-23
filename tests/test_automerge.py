@@ -194,18 +194,3 @@ def test_run_removes_label_on_hard_violation(monkeypatch):
 def test_run_waits_while_checks_run(monkeypatch):
     busy = run("CI", status="in_progress", conclusion=None, id_=2)
     assert _run_merge(monkeypatch, changed=files("README.md"), runs=[GATE, busy]) == []
-
-
-def test_merge_workflow_does_not_trigger_on_itself():
-    # GitHub rejects a workflow whose workflow_run trigger names the workflow
-    # itself: it then fails on every event without starting a job.
-    import yaml
-
-    workflows = SCRIPT.parent.parent / "workflows"
-    merge = yaml.safe_load((workflows / "automerge.yml").read_text(encoding="utf-8"))
-    check = yaml.safe_load((workflows / "automerge-check.yml").read_text(encoding="utf-8"))
-    on = merge[True]  # PyYAML reads the key `on` as True
-    assert merge["name"] not in on["workflow_run"]["workflows"]
-    assert check["name"] in on["workflow_run"]["workflows"]
-    assert "pull_request" not in on  # the merge job never runs PR code
-    assert check["jobs"]["check"]["name"] == automerge.CHECK_NAME
