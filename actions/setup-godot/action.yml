@@ -1,0 +1,37 @@
+name: Godot einrichten
+description: Lädt Godot für Linux, prüft die SHA-512-Summe und merkt sich die Datei im Cache
+inputs:
+  version:
+    description: z. B. 4.8
+    required: true
+  sha512:
+    description: Prüfsumme von Godot_v<version>-stable_linux.x86_64.zip aus SHA512-SUMS.txt
+    required: true
+outputs:
+  godot:
+    description: Pfad zum Programm
+    value: ${{ steps.path.outputs.godot }}
+runs:
+  using: composite
+  steps:
+    - id: path
+      shell: bash
+      run: echo "godot=$HOME/godot/godot" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ~/godot
+        key: godot-${{ inputs.version }}-linux-${{ inputs.sha512 }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SHA512: ${{ inputs.sha512 }}
+      run: |
+        name="Godot_v${VERSION}-stable_linux.x86_64"
+        curl -sSfL --retry 3 -o "$RUNNER_TEMP/godot.zip" \
+          "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/${name}.zip"
+        echo "$SHA512  $RUNNER_TEMP/godot.zip" | sha512sum --check --strict
+        mkdir -p ~/godot
+        unzip -q -o "$RUNNER_TEMP/godot.zip" -d ~/godot
+        mv ~/godot/"$name" ~/godot/godot

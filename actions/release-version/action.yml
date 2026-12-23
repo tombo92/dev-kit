@@ -1,0 +1,12 @@
+name: Nächste Spielversion
+description: Bestimmt die Version des nächsten Releases und schreibt sie bei Bedarf in VERSION und die Godot-Dateien
+outputs:
+  release:
+    description: Version ohne v, leer wenn kein Release nötig ist
+    value: ${{ steps.version.outputs.release }}
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/release_version.py"

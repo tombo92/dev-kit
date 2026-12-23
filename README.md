@@ -35,6 +35,16 @@ Geprüfte Ausnahmen stehen an der betroffenen Zeile mit Begründung: `# noqa: S3
 
 `uses: tombo92/dev-kit/actions/automerge@<SHA>` ersetzt die Skriptkopie in den Projekten. Auslöser, Rechte und Label-Bedingung bleiben im Workflow des Projekts. Die Regeln stehen in Homeserver ADR-039 und im Kopf von `automerge.py`.
 
+## Bausteine für Godot-Spiele
+
+| Action | Zweck |
+|---|---|
+| `actions/setup-godot` | Lädt Godot, prüft die SHA-512-Summe, nutzt den Cache. Ausgabe `godot` ist der Pfad. |
+| `actions/godot-resources` | Lädt jede Szene, Ressource und jedes Skript und prüft alle `res://`-Pfade. Vorher `--import` laufen lassen. |
+| `actions/release-version` | Bestimmt die nächste Version und schreibt `VERSION`. Braucht `fetch-depth: 0`. |
+
+Die Summe steht in `SHA512-SUMS.txt` beim Godot-Release. Die Web-Vorlagen der Engine bleiben in den Spielen, weil jedes Spiel seine eigene Auswahl baut.
+
 ## Versionen anheben
 
 Dependabot hebt Actions und die Aufrufe in den Projekten an. Die Versionen von Betterleaks, zizmor, Ruff und pip-audit stehen oben in `security.yml`.
