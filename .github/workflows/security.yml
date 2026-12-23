@@ -1,0 +1,65 @@
+# Gemeinsame Security-Prüfung, siehe README.
+name: Security (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      python-paths:
+        description: Python-Ordner und -Dateien für Ruff, durch Leerzeichen getrennt
+        type: string
+        default: ""
+      requirements:
+        description: requirements-Dateien für pip-audit, durch Leerzeichen getrennt
+        type: string
+        default: ""
+      ignore-vulns:
+        description: Kennungen ohne verfügbare Korrektur, durch Leerzeichen getrennt
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # v2.0.3
+  BETTERLEAKS: ghcr.io/betterleaks/betterleaks@sha256:71cbc4c4a4e5778ee99f178c0ddd1cfd5c7df2619c95b159fe3514e0dab27cf3
+  # S101 assert, S311 Zufall für Spiele, S603/S607 melden jeden Unterprozess
+  RUFF_IGNORE: S101,S311,S603,S607
+
+jobs:
+  scan:
+    name: Secrets, Workflows, Code, Pakete
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Werkzeuge installieren
+        run: pip install --quiet zizmor==1.33.1 ruff==0.17.7 pip-audit==2.10.1
+      - name: Secrets (Betterleaks)
+        run: |
+          docker run --rm --network none -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$PWD:/repo:ro" "$BETTERLEAKS" git /repo --redact --no-banner --confidence=high
+      - name: Workflows (zizmor)
+        if: always()
+        run: zizmor --offline --min-severity=high .github
+      - name: Python-Code (Ruff)
+        if: always() && inputs.python-paths != ''
+        env:
+          PATHS: ${{ inputs.python-paths }}
+        run: ruff check --isolated --select S --ignore "$RUFF_IGNORE" $PATHS
+      - name: Python-Pakete (pip-audit)
+        if: always() && inputs.requirements != ''
+        env:
+          FILES: ${{ inputs.requirements }}
+          IGNORE: ${{ inputs.ignore-vulns }}
+        run: |
+          args=(); for f in $FILES; do args+=(-r "$f"); done
+          for v in $IGNORE; do args+=(--ignore-vuln "$v"); done
+          pip-audit --progress-spinner off "${args[@]}"
