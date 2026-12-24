@@ -34,7 +34,7 @@ jobs:
   scan:
     name: Secrets, Workflows, Code, Pakete
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 10
+    timeout-minutes: 20  # ein Raspberry Pi braucht beim ersten Mal rund 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +44,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Werkzeuge installieren
-        run: pip install --quiet zizmor==1.33.1 ruff==0.17.7 pip-audit==2.10.1
+        # Eigene Umgebung: Ein eigener Runner behält sonst, was hier landet.
+        run: |
+          python -m venv "$RUNNER_TEMP/security"
+          echo "$RUNNER_TEMP/security/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/security/bin/pip" install --quiet zizmor==1.33.1 ruff==0.17.7 pip-audit==2.10.1
       - name: Secrets (Betterleaks)
         run: |
           # Geprüfte Fehlalarme: ein Fingerabdruck je Wert, siehe README.
