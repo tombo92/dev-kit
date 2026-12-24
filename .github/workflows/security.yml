@@ -16,6 +16,10 @@ on:
         description: Kennungen ohne verfügbare Korrektur, durch Leerzeichen getrennt
         type: string
         default: ""
+      runner:
+        description: Wert für runs-on, z. B. ein eigener Runner (nur für private Repos)
+        type: string
+        default: ubuntu-latest
 
 permissions:
   contents: read
@@ -29,7 +33,7 @@ env:
 jobs:
   scan:
     name: Secrets, Workflows, Code, Pakete
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
