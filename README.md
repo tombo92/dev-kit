@@ -41,7 +41,7 @@ Geprüfte Ausnahmen stehen an der betroffenen Zeile mit Begründung: `# noqa: S3
 
 | Action | Zweck |
 |---|---|
-| `actions/setup-godot` | Lädt Godot, prüft die SHA-512-Summe, nutzt den Cache. Ausgabe `godot` ist der Pfad. |
+| `actions/setup-godot` | Lädt Godot, prüft die SHA-512-Summe, nutzt den Cache. Auf ARM-Runnern zusätzlich `sha512-arm64` angeben. Ausgabe `godot` ist der Pfad. |
 | `actions/godot-resources` | Lädt jede Szene, Ressource und jedes Skript und prüft alle `res://`-Pfade. Vorher `--import` laufen lassen. |
 | `actions/release-version` | Bestimmt die nächste Version und schreibt `VERSION`. Braucht `fetch-depth: 0`. |
 
